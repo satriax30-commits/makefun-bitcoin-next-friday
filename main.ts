@@ -52,8 +52,11 @@ function retracement(low: number, high: number, ratio: number): number {
   return Math.round(low + ratio * (high - low));
 }
 
+// Deterministic thousands separator: toLocaleString depends on the Node
+// build's ICU data (full-icu vs small-icu), so format by hand — the entry
+// text must be identical on every runtime.
 function fmt(n: number): string {
-  return n.toLocaleString("en-US");
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 
 const swingRange = SWING_HIGH - SWING_LOW;
