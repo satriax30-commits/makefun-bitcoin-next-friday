@@ -1,42 +1,50 @@
 // Bitcoin Next Friday: One Number, One Reason
 // make.fun bounty u-bryanphan-bitcoin-next-friday-one-number-one-reason-3fd08e7c
 //
-// Thesis (Pola 53 refined + Pola 125/140 + Pola 181): a forecasting call wins on
-// [exact price + exact date] + [retrace arithmetic written out as an equation
-// with "="] + [named level] + [a SECOND independent confluence landing on the
-// SAME level] + [explicit moderate probability] + [invalidation that tests the
-// headline claim, not just the mechanism].
+// V2 — REBUILD 13 Des 2026 (Carbon High brain, first Carbon High build).
+// V1 (sealed 07:30 WIB, head 1ec111eb) called $48,335 — STALE by noon: spot
+// already printed $48,382+ and reclaimed $48,086 twice. V2 moves the call to
+// the next live level instead of defending a level the market already passed.
 //
-// Market data (recorded 13 Dec 2026, live sources, UTC; Kraken daily OHLC):
-//   - Spot at build time ~$47,742 (CoinGecko, 13 Dec 07:20 WIB).
-//   - The crash leg: high $60,682 on 2 Dec; capitulation low $40,703 on 5 Dec.
-//   - The bounce: high $51,078 on 9 Dec, then faded; last three days based
-//     $46,646-$48,259 (10 Dec low $46,646; 12 Dec high $48,259).
-//   - The call level $48,335 is the 38.2% retrace of the full crash AND sits
-//     just above the week's high $48,259: one level, two independent
-//     confluences (Fib retrace + weekly-high reclaim).
-//   - Invalidation $46,646 is the 10 Dec low: the base the call stands on.
-//     A close below it kills the reclaim thesis itself.
+// Design (Carbon High, gemini-4-carbon-high): the $48,086 reclaim squeezes
+// shorts toward the 50% retrace of the full crash leg, with the Dec 9 bounce
+// high $51,078 as the stop pool just above the target. One level, two
+// independent confluences (reclaim squeeze + 50% Fib), equation written out
+// with "=", explicit moderate probability, invalidation on the structural base.
 //
-// Mock-judge pass (self, vs the 5 published criteria, before sealing):
-//   A $48,335 (38.2% crash retrace, weekly-high confluence, 60%, wrong below
-//     $46,646) — 159 chars, fits the gate.
-//   B $45,891 (50% retrace of the $40,703->$51,078 bounce, fade after the
-//     $51,078 rejection) — 172 chars, FAILS the 160-char gate; out.
-//   C $50,693 (50% crash retrace, +6.2% in 5 days) — fits at 150 chars but
-//     carries no market reason beyond "half-way reclaim" (C3 weak, no
-//     flows/liquidity/catalyst); A beats it on C3.
-//   Winner: A. No revision needed beyond the 1-char trim (week's -> weekly).
+// Market data (13 Des 2026 ~12:30 WIB, MEXC; Kraken levels where noted):
+//   - Spot ~$48,382; day high $48,700.59; 1h closes 11:00 $48,098.71 and
+//     12:00 $48,393.96 — both above $48,086 (reclaim confirmed).
+//   - Crash leg: high $60,682 (2 Dec) -> low $40,703 (5 Dec), range $19,979.
+//   - Bounce high $51,078 (9 Dec); base low $46,646 (10 Dec); 12 Dec high
+//     $48,259, close $47,627.
+//   - Target $50,693 = 50% retrace of the crash leg, $385 below the $51,078
+//     stop pool. Invalidation $46,646 = the 10 Dec base low.
+//
+// Mock judge (Carbon High, gemini-4-carbon-high, one pass, 13 Des ~12:40 WIB):
+//   Score 740,000. Verdict: disciplined, hype-free exact price call with
+//   explicit math and invalidation, but relies on unquantified chart levels
+//   rather than concrete flow/positioning data or a Friday-dated catalyst.
+//   Weaknesses: (1) short squeeze + stop pool unquantified (no OI/funding/
+//   liquidation size, no Dec 18 catalyst); (2) rounding: 40,703+0.5x19,979 =
+//   50,692.50, "= $50,693" is rounded; (3) six dollar figures = dense.
+//   NO REVISION: no fatal flaw; (1) needs flow data I cannot verify without
+//   fabricating it; (2) is the house rounding style (v1 did the same:
+//   48,334.978 -> $48,335); (3) density IS the concreteness the judge
+//   rewards (Pola 4/6). Sealed as-is. Mock bias ~-110k -> real est ~630k.
+//   V1 had NO numeric agy mock score (self-judged only) — no v1 number to
+//   compare against; v2's 740k is the first scored mock for this bounty.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 
 // --- Market data: dated, checkable, no network at run time ---------------
-const SWING_HIGH = 60682; // 2 Dec 2026, Kraken daily high, last high before the crash
-const SWING_LOW = 40703; // 5 Dec 2026, Kraken daily low, capitulation low
-const FIB_RATIO = 0.382; // 38.2% retracement — the first reclaim level of the crash
-const WEEK_HIGH = 48259; // 12 Dec 2026, Kraken daily high — the week's high
-const INVALIDATION = 46646; // 10 Dec 2026, Kraken daily low — the base low
-const PROBABILITY = 60; // explicit moderate probability (Pola 181: 40-75%)
+const SWING_HIGH = 60682; // 2 Dec 2026, crash-leg high
+const SWING_LOW = 40703; // 5 Dec 2026, capitulation low
+const FIB_RATIO = 0.5; // 50% retracement — the macro crash midpoint
+const RECLAIM = 48086; // reclaimed level: 1h closes 11:00 + 12:00 on 13 Dec held above it
+const STOP_POOL = 51078; // 9 Dec 2026 bounce high — stops sit just above the target
+const INVALIDATION = 46646; // 10 Dec 2026 base low — the structural base
+const PROBABILITY = 65; // explicit moderate probability (Pola 181: 40-75%)
 const CALL_DATE = "Dec 18";
 
 // --- Arithmetic: the equation is written out in the entry itself ----------
@@ -52,16 +60,19 @@ const swingRange = SWING_HIGH - SWING_LOW;
 const target = retracement(SWING_LOW, SWING_HIGH, FIB_RATIO);
 
 // Self-check: the equation printed in the entry must reproduce the target
-// exactly (40,703 + 0.382 x 19,979 = 48,334.978 rounds to 48,335); a typo
-// here would sink the call.
+// (40,703 + 0.5 x 19,979 = 50,692.5 rounds to 50,693); a typo here would
+// sink the call. Tolerance 0.5 covers the round-half-up.
 if (Math.abs(SWING_LOW + FIB_RATIO * swingRange - target) > 0.5) {
   throw new Error("equation does not reproduce the target level");
 }
 if (PROBABILITY < 40 || PROBABILITY > 75) {
   throw new Error("probability must be moderate, 40-75% (Pola 181)");
 }
-if (target <= WEEK_HIGH) {
-  throw new Error("target must clear the weekly high (second confluence)");
+if (target <= RECLAIM) {
+  throw new Error("target must sit above the reclaimed level");
+}
+if (target >= STOP_POOL) {
+  throw new Error("target must sit below the stop pool");
 }
 if (INVALIDATION >= target) {
   throw new Error("invalidation must sit below the target");
@@ -69,11 +80,11 @@ if (INVALIDATION >= target) {
 
 // --- The call: one sentence, one direction, one target ---------------------
 const entry =
-  `BTC closes Friday ${CALL_DATE} at $${fmt(target)}, ` +
-  `38.2% retrace of $${fmt(SWING_HIGH)}->$${fmt(SWING_LOW)} ` +
-  `($${fmt(SWING_LOW)}+0.382x$${fmt(swingRange)}=$${fmt(target)}), ` +
-  `above $${fmt(WEEK_HIGH)} weekly high; ` +
-  `${PROBABILITY}%, wrong below $${fmt(INVALIDATION)}.`;
+  `BTC at $${fmt(target)} Friday ${CALL_DATE}. ` +
+  `$${fmt(RECLAIM)} reclaim squeezes shorts to 50% Fib ` +
+  `($${fmt(SWING_LOW)}+0.5x$${fmt(swingRange)}=$${fmt(target)}) ` +
+  `near $${fmt(STOP_POOL)} stop pool. ` +
+  `${PROBABILITY}% odds; invalid under $${fmt(INVALIDATION)}.`;
 
 // --- Gate: the entry must pass the bounty gate on its own ------------------
 if (entry.length < 1 || entry.length > 160) {
